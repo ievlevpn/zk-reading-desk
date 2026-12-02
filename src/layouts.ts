@@ -333,7 +333,7 @@ function indexActiveBook(book: zk.Item, hl: HighlightSummary): Block {
       zk.ui.column(
         [
           zk.ui.row([
-            zk.ui.text(`BOOK · ${typeLabel(book)}`, { font: "sans", size: "xsmall", weight: "bold", caps: true }),
+            zk.ui.text(`BOOK · ${typeLabel(book)}`, { font: "sans", size: "xsmall", weight: "bold", caps: true, lines: 1 }),
             zk.ui.text((whenOf(book.openedAt) || "UP NEXT").toUpperCase(), {
               font: "sans",
               size: "xsmall",
@@ -563,7 +563,7 @@ export function renderIndex(d: HomeModel, state: HomeState): Block {
 
   return zk.ui.column(
     [telemetry, diptych, deckBand, firstUse && zk.ui.text(FIRST_USE, { tone: "secondary" }), noteBand],
-    { gap: isTall() ? "medium" : "small", fit: "trim" },
+    { gap: isRoomy() && isTall() ? "medium" : "small", fit: "trim" },
   );
 }
 
@@ -620,7 +620,7 @@ export function renderAtelier(d: HomeModel, state: HomeState): Block {
               ref(spotlight),
               zk.ui.row(
                 [
-                  zk.ui.cover(ref(spotlight), { width: isRoomy() ? "20%" : wide ? "19%" : isShort() ? "18%" : "24%" }),
+                  zk.ui.cover(ref(spotlight), { width: isRoomy() ? "20%" : wide ? "17%" : isShort() ? "18%" : "24%" }),
                   zk.ui.column(
                     [
                       spCol && zk.ui.text(spCol, { font: "sans", size: "xsmall", weight: "bold", caps: true, tone: "secondary", lines: 1 }),
@@ -722,7 +722,7 @@ export function renderAtelier(d: HomeModel, state: HomeState): Block {
               kicker(`INBOX · ${countOf(d.inbox!.length, d.inbox!.length)} UNREAD`),
               zk.ui.text("All ›", { id: "all-inbox", font: "sans", size: "small", weight: "medium", tone: "ink", lines: 1, width: "auto" }),
             ]),
-            ...freshInbox.slice(0, wide ? 4 : 2).map((item) =>
+            ...freshInbox.slice(0, isRoomy() ? 4 : 2).map((item) =>
               zk.ui.item(
                 ref(item),
                 zk.ui.row(
@@ -764,7 +764,7 @@ export function renderAtelier(d: HomeModel, state: HomeState): Block {
         ],
         { gap: "small" },
       ),
-      { fill: "light", pad: "medium", radius: "small" },
+      { fill: "light", pad: isRoomy() ? "medium" : "small", radius: "small" },
     );
 
   let lowerBand: Block | null = null;
@@ -792,7 +792,15 @@ export function renderAtelier(d: HomeModel, state: HomeState): Block {
     wide && topCols.length > 0
       ? zk.ui.row(
           [
-            kicker("DRAWERS"),
+            zk.ui.text("DRAWERS", {
+              font: "sans",
+              size: "xsmall",
+              weight: "bold",
+              caps: true,
+              tone: "secondary",
+              lines: 1,
+              width: "auto",
+            }),
             ...topCols.map((c) => pill(c.name, { id: `col:${c.libraryId}:${c.key}`, radius: "round", border: "thin" })),
           ],
           { align: "center", gap: "small" },

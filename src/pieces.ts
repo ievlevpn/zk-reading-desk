@@ -29,7 +29,7 @@ export const cleanTitle = (item: zk.Item) => item.title || "Untitled";
 
 /** Small tracked uppercase section kicker ("OPEN ON THE DESK", "PINNED SHELF"). */
 export const kicker = (text: string, tone: "ink" | "secondary" | "inverse" = "secondary") =>
-  zk.ui.text(text, { font: "sans", size: "xsmall", weight: "bold", caps: true, tone });
+  zk.ui.text(text, { font: "sans", size: "xsmall", weight: "bold", caps: true, tone, lines: 1 });
 
 /** A serif bold title, cut at `lines`, with MicroTeX math rendering enabled. */
 export const title = (text: string, size: "xsmall" | "small" | "body" | "large" | "title", lines: number) =>
