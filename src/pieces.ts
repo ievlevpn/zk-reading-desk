@@ -12,11 +12,13 @@ export const LARGE = 60;
 
 /** The page's width inside its margins. */
 export const pageWidth = () => zk.display.width - 2 * MARGIN;
-/** Scribe-class wide screen. */
-export const isWide = () => zk.display.width >= 1500;
-/** Scribe-class tall screen. */
-export const isTall = () => zk.display.height >= 2000;
-/** Basic Kindle or landscape Paperwhite: tighter gaps and line caps. */
+/** Scribe-class wide screen (holds across 1.0x, 1.2x, and 1.35x UI scale on Scribe). */
+export const isWide = () => zk.display.width >= 1300;
+/** Extra-roomy screen (Scribe at 1.0x / 1.2x, >= 1500 logical px wide). */
+export const isRoomy = () => zk.display.width >= 1500;
+/** Scribe-class tall screen (holds across 1.0x, 1.2x, and 1.35x UI scale on Scribe). */
+export const isTall = () => zk.display.height >= 1800;
+/** Basic Kindle, landscape Paperwhite, or Paperwhite at Large / Larger UI scale. */
 export const isShort = () => zk.display.height < 1400;
 
 /** How many tiles of about `px` a row `width` wide holds at `gap` pixels between them. */
@@ -73,14 +75,24 @@ export function pill(
 
 /** A segmented switch: one framed row of segments, the selected one in ink; a tap sends its id. */
 export function segmented(segments: { id: string; text: string }[], selected: string): Block {
+  const compact = zk.display.width < 1150;
   return zk.ui.box(
     zk.ui.row(
       segments.map((s) =>
-        zk.ui.box(zk.ui.text(s.text, { align: "center", font: "sans", size: "body", weight: "medium" }), {
-          id: s.id,
-          pad: "small",
-          fill: s.id === selected ? "ink" : "none",
-        }),
+        zk.ui.box(
+          zk.ui.text(s.text, {
+            align: "center",
+            font: "sans",
+            size: compact ? "small" : "body",
+            weight: "medium",
+            lines: 1,
+          }),
+          {
+            id: s.id,
+            pad: compact ? "xsmall" : "small",
+            fill: s.id === selected ? "ink" : "none",
+          },
+        ),
       ),
       { gap: "none" },
     ),

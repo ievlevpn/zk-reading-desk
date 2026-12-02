@@ -20,7 +20,7 @@ import {
   typeLabel,
   whenOf,
 } from "./data";
-import { type Block, barSlot, cleanTitle, isShort, isTall, isWide, kicker, pill } from "./pieces";
+import { type Block, barSlot, cleanTitle, isRoomy, isShort, isTall, isWide, kicker, pill } from "./pieces";
 
 export type FolioTab = "pinned" | "inbox" | "reading";
 export type IndexFilter = "all" | "pinned" | "inbox";
@@ -89,7 +89,7 @@ function folioHeroCard(item: zk.Item, hl: HighlightSummary, colByKey: Map<string
     { fill: "ink", pad: "small" },
   );
 
-  const coverW: zk.ui.Percent = isWide() ? "24%" : isShort() ? "20%" : "23%";
+  const coverW: zk.ui.Percent = isRoomy() ? "24%" : isWide() ? "22%" : isShort() ? "17%" : "23%";
   const body = zk.ui.item(
     ref(item),
     zk.ui.box(
@@ -208,7 +208,7 @@ function folioCatalogRow(item: zk.Item, idx: number, rightText: string): Block {
                 zk.ui.text(rightText, { font: "sans", size: "small", weight: "medium", tone: "ink", align: "end", lines: 1 }),
                 zk.ui.progress(item.progress!),
               ],
-              { gap: "xsmall", width: isWide() ? "13%" : "17%" },
+              { gap: "xsmall", width: isRoomy() ? "13%" : isWide() ? "16%" : "18%" },
             )
           : zk.ui.text(rightText, { font: "sans", size: "small", weight: "medium", tone: "secondary", align: "end", lines: 1, width: "auto" }),
       ],
@@ -263,7 +263,7 @@ export function renderFolio(d: HomeModel, state: HomeState): Block {
 
   let middleBand: Block | null = null;
   if (hasAnyList) {
-    if (wide && tab === "pinned" && pinnedList.length > 0 && inboxList.length > 0) {
+    if (isRoomy() && tab === "pinned" && pinnedList.length > 0 && inboxList.length > 0) {
       middleBand = zk.ui.column(
         [
           tabs,
@@ -288,7 +288,7 @@ export function renderFolio(d: HomeModel, state: HomeState): Block {
       );
     } else {
       const items = tab === "inbox" ? inboxList : tab === "reading" ? readingList : pinnedList;
-      const maxRows = isTall() ? 5 : isShort() ? 2 : 3;
+      const maxRows = isRoomy() ? 5 : isTall() ? 4 : isShort() ? 3 : 3;
       const rows = items.slice(0, maxRows).map((it, idx) =>
         folioCatalogRow(it, idx, tab === "inbox" ? whenOf(it.addedAt) || "New" : percentOf(it) || whenOf(it.addedAt) || "New"),
       );
@@ -313,7 +313,7 @@ export function renderFolio(d: HomeModel, state: HomeState): Block {
 
   return zk.ui.column(
     [topSpread, middleBand, firstUse && zk.ui.text(FIRST_USE, { tone: "secondary" }), commonplace],
-    { gap: isTall() ? "large" : "medium", fit: "trim" },
+    { gap: isRoomy() && isTall() ? "large" : isShort() ? "small" : "medium", fit: "trim" },
   );
 }
 
@@ -475,6 +475,7 @@ export function renderIndex(d: HomeModel, state: HomeState): Block {
         weight: "bold",
         caps: true,
         tone: "secondary",
+        lines: 1,
       }),
       pill("Surprise me", { id: "surprise", light: true, border: "none", radius: "round" }),
       zk.ui.text("Desk ›", { id: "all-reading", font: "sans", size: "small", weight: "bold", tone: "ink", lines: 1, width: "auto" }),
@@ -515,7 +516,7 @@ export function renderIndex(d: HomeModel, state: HomeState): Block {
   addToMix(recentRest, 6);
 
   const deckPool = filter === "pinned" ? pinnedRest : filter === "inbox" ? inboxRest : mixPool;
-  const cols = wide ? 3 : 2;
+  const cols = isRoomy() ? 3 : 2;
   const rows = isShort() ? 1 : 2;
   const inboxKeys = new Set((d.inbox ?? []).map((i) => i.key));
   const cards = deckPool.slice(0, cols * rows).map((it) => {
@@ -619,7 +620,7 @@ export function renderAtelier(d: HomeModel, state: HomeState): Block {
               ref(spotlight),
               zk.ui.row(
                 [
-                  zk.ui.cover(ref(spotlight), { width: wide ? "20%" : isShort() ? "21%" : "25%" }),
+                  zk.ui.cover(ref(spotlight), { width: isRoomy() ? "20%" : wide ? "19%" : isShort() ? "18%" : "24%" }),
                   zk.ui.column(
                     [
                       spCol && zk.ui.text(spCol, { font: "sans", size: "xsmall", weight: "bold", caps: true, tone: "secondary", lines: 1 }),
@@ -652,7 +653,7 @@ export function renderAtelier(d: HomeModel, state: HomeState): Block {
     : null;
 
   // 2. Captioned Cover Shelf
-  const shelfCols = wide ? 6 : isShort() ? 4 : 4;
+  const shelfCols = isRoomy() ? 6 : wide ? 5 : 4;
   const pinnedPool = d.pinned.filter((i) => !spotlight || !same(ref(i), ref(spotlight)));
   const recentPool = d.recent.filter((i) => !spotlight || !same(ref(i), ref(spotlight)));
   const shelfMode: AtelierShelf =
@@ -786,7 +787,7 @@ export function renderAtelier(d: HomeModel, state: HomeState): Block {
   }
 
   // 4. Quick Collection Drawers (shown on Scribe)
-  const topCols = d.collections.filter((c) => c.libraryId === 0).slice(0, 6);
+  const topCols = d.collections.filter((c) => c.libraryId === 0).slice(0, isRoomy() ? 6 : 5);
   const drawerBand =
     wide && topCols.length > 0
       ? zk.ui.row(
@@ -801,6 +802,6 @@ export function renderAtelier(d: HomeModel, state: HomeState): Block {
   const firstUse = !spotlightBand && !shelfBand && !lowerBand;
   return zk.ui.column(
     [spotlightBand, shelfBand, lowerBand, drawerBand, firstUse && zk.ui.text(FIRST_USE, { tone: "secondary" })],
-    { gap: isTall() ? "medium" : "small", fit: "trim" },
+    { gap: isRoomy() && isTall() ? "medium" : "small", fit: "trim" },
   );
 }

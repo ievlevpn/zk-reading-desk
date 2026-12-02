@@ -1,7 +1,7 @@
 {
   "id": "reading-desk",
   "name": "Reading Desk",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "api": 0,
   "minApp": "0.16.0",
   "author": "Pavel Ievlev",
